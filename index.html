@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRS — Online Bus Reservation System | DSA Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F1B2E;
+    --ink-soft:#182740;
+    --paper:#F6F1E4;
+    --paper-dim:#EDE6D3;
+    --line:#CFC3A0;
+    --amber:#F4B400;
+    --amber-deep:#C98A00;
+    --teal:#2F6F68;
+    --teal-deep:#1E4A45;
+    --red:#C0453A;
+    --ink-70:rgba(15,27,46,.7);
+    --ink-50:rgba(15,27,46,.5);
+    --paper-70:rgba(246,241,228,.7);
+    --paper-50:rgba(246,241,228,.5);
+    --radius:2px;
+    --disp:'Oswald', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px;}
+  h1,h2,h3,h4{font-family:var(--disp);font-weight:600;letter-spacing:.01em;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--teal-deep);
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--teal-deep);display:inline-block;}
+  ::selection{background:var(--amber);color:var(--ink);}
+  :focus-visible{outline:2px solid var(--teal-deep);outline-offset:3px;}
+
+  /* ---------- perforated ticket divider (signature motif) ---------- */
+  .perf{
+    position:relative;
+    height:34px;
+    background:
+      radial-gradient(circle at 0 50%, transparent 12px, var(--paper) 13px) left/28px 100%,
+      radial-gradient(circle at 100% 50%, transparent 12px, var(--paper) 13px) right/28px 100%;
+    background-repeat:no-repeat;
+  }
+  .perf::after{
+    content:"";
+    position:absolute;top:50%;left:28px;right:28px;
+    border-top:2px dashed var(--line);
+    transform:translateY(-1px);
+  }
+  .perf.on-ink{background:
+      radial-gradient(circle at 0 50%, transparent 12px, var(--ink) 13px) left/28px 100%,
+      radial-gradient(circle at 100% 50%, transparent 12px, var(--ink) 13px) right/28px 100%;
+    background-repeat:no-repeat;}
+  .perf.on-ink::after{border-top-color:rgba(246,241,228,.25);}
+  .perf.to-ink{background:
+      radial-gradient(circle at 0 50%, transparent 12px, var(--paper) 13px) left/28px 100%,
+      radial-gradient(circle at 100% 50%, transparent 12px, var(--paper) 13px) right/28px 100%;
+  }
+
+  /* ---------- nav ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    background:var(--paper-70);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-size:19px;letter-spacing:.02em;}
+  .brand .stub{
+    width:26px;height:26px;border-radius:50%;
+    background:var(--amber);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink);
+  }
+  nav.links{display:flex;gap:28px;font-size:14px;font-weight:500;}
+  nav.links a{text-decoration:none;color:var(--ink-70);position:relative;padding:4px 0;}
+  nav.links a:hover{color:var(--ink);}
+  .nav-cta{
+    font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+    border:1px solid var(--ink);padding:8px 14px;text-decoration:none;
+    background:var(--ink);color:var(--paper);
+  }
+  .nav-cta:hover{background:var(--ink-soft);}
+  .burger{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--ink);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:var(--ink);
+    color:var(--paper);
+    position:relative;
+    overflow:hidden;
+    padding:76px 0 0;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(246,241,228,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(246,241,228,.05) 1px, transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(ellipse at 70% 30%, black, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:48px;
+    align-items:center;position:relative;z-index:1;
+    padding-bottom:70px;
+  }
+  .hero h1{
+    font-size:clamp(34px,4.6vw,58px);
+    line-height:1.04;
+    margin-bottom:20px;
+  }
+  .hero h1 em{
+    font-style:normal;color:var(--amber);
+  }
+  .hero p.lead{
+    font-size:17px;color:var(--paper-70);max-width:46ch;margin-bottom:32px;
+  }
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px;}
+  .btn{
+    font-family:var(--mono);font-size:13px;letter-spacing:.03em;
+    padding:13px 22px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+    border:1px solid transparent;transition:transform .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn-amber{background:var(--amber);color:var(--ink);font-weight:700;}
+  .btn-ghost{border-color:rgba(246,241,228,.35);color:var(--paper);}
+  .btn-ghost:hover{border-color:var(--paper);}
+  .hero-stats{display:flex;gap:36px;}
+  .hero-stats div{border-left:2px solid var(--amber);padding-left:12px;}
+  .hero-stats .n{font-family:var(--mono);font-size:22px;font-weight:700;display:block;}
+  .hero-stats .l{font-size:12px;color:var(--paper-50);}
+
+  /* ticket stub visual */
+  .ticket{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:4px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.55);
+    transform:rotate(2.5deg);
+    position:relative;
+    font-family:var(--mono);
+  }
+  .ticket-top{padding:22px 22px 18px;display:flex;justify-content:space-between;align-items:flex-start;}
+  .ticket-top .rt{font-family:var(--disp);font-size:15px;letter-spacing:.03em;}
+  .ticket-top .pnr{font-size:11px;color:var(--ink-70);text-align:right;}
+  .ticket-route{padding:0 22px 18px;display:flex;align-items:center;gap:14px;}
+  .ticket-route .city{font-family:var(--disp);font-size:26px;}
+  .ticket-route .city small{display:block;font-family:var(--mono);font-size:10px;color:var(--ink-70);font-weight:400;letter-spacing:.06em;}
+  .ticket-route .arrow{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--ink-50) 0 6px,transparent 6px 12px);position:relative;}
+  .ticket-route .arrow::after{content:"›";position:absolute;right:-4px;top:-11px;font-size:18px;color:var(--teal-deep);}
+  .ticket-perf-mid{height:0;border-top:2px dashed var(--line);margin:0 0;position:relative;}
+  .ticket-perf-mid::before,.ticket-perf-mid::after{
+    content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--ink);
+  }
+  .ticket-perf-mid::before{left:-11px;}
+  .ticket-perf-mid::after{right:-11px;}
+  .ticket-fields{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 10px;}
+  .ticket-fields .f-label{font-size:9px;letter-spacing:.1em;color:var(--ink-70);text-transform:uppercase;}
+  .ticket-fields .f-val{font-size:13px;font-weight:700;margin-top:2px;}
+  .ticket-stamp{
+    position:absolute;bottom:20px;right:22px;
+    border:2px solid var(--teal-deep);color:var(--teal-deep);
+    font-family:var(--disp);font-size:12px;letter-spacing:.08em;
+    padding:5px 10px;transform:rotate(-8deg);border-radius:3px;
+    opacity:.85;
+  }
+
+  /* ---------- section shell ---------- */
+  section{padding:88px 0;}
+  section.on-ink{background:var(--ink);color:var(--paper);}
+  .sect-head{max-width:640px;margin-bottom:56px;}
+  .sect-head h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:14px;}
+  .sect-head p{color:var(--ink-70);font-size:16px;}
+  .on-ink .sect-head p{color:var(--paper-70);}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+    html{scroll-behavior:auto;}
+  }
+
+  /* ---------- overview ---------- */
+  .overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start;}
+  .overview-grid p{margin-bottom:14px;color:var(--ink-70);}
+  .problem-list{list-style:none;border-top:1px solid var(--line);}
+  .problem-list li{
+    display:grid;grid-template-columns:34px 1fr;gap:14px;
+    padding:16px 0;border-bottom:1px solid var(--line);font-size:14px;
+  }
+  .problem-list li .num{font-family:var(--mono);color:var(--teal-deep);font-weight:700;}
+  .problem-list li strong{display:block;font-family:var(--disp);font-weight:500;font-size:15px;margin-bottom:2px;}
+
+  /* ---------- DS cards ---------- */
+  .ds-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .ds-card{background:var(--paper);padding:28px 24px;position:relative;}
+  .ds-card .icon{width:40px;height:40px;margin-bottom:18px;}
+  .ds-card h3{font-size:17px;margin-bottom:6px;}
+  .ds-card .tag{
+    font-family:var(--mono);font-size:11px;color:var(--teal-deep);
+    letter-spacing:.03em;margin-bottom:10px;display:block;
+  }
+  .ds-card p{font-size:13.5px;color:var(--ink-70);margin-bottom:14px;min-height:58px;}
+  .ds-card .big{
+    font-family:var(--mono);font-size:12px;font-weight:700;
+    background:var(--paper-dim);display:inline-block;padding:5px 9px;border:1px solid var(--line);
+  }
+
+  /* ---------- demo ---------- */
+  .demo-layout{display:grid;grid-template-columns:1.3fr .9fr;gap:40px;align-items:start;}
+  .bus-frame{
+    background:var(--ink-soft);
+    border:1px solid rgba(246,241,228,.12);
+    border-radius:14px;padding:26px 22px 30px;
+  }
+  .bus-frame .bf-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-family:var(--mono);font-size:11px;color:var(--paper-50);letter-spacing:.06em;text-transform:uppercase;}
+  .seat-map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  .seat{
+    aspect-ratio:1;border-radius:5px 5px 8px 8px;
+    background:rgba(246,241,228,.08);
+    border:1px solid rgba(246,241,228,.18);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:11px;color:var(--paper-70);
+    cursor:pointer;transition:.12s ease;
+  }
+  .seat.aisle{background:transparent;border:none;cursor:default;}
+  .seat:not(.aisle):not(.booked):hover{border-color:var(--amber);color:var(--paper);}
+  .seat.selected{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:700;}
+  .seat.booked{background:rgba(192,69,58,.35);border-color:rgba(192,69,58,.6);color:var(--paper-70);cursor:not-allowed;}
+  .legend{display:flex;gap:18px;margin-top:20px;font-size:12px;color:var(--paper-70);flex-wrap:wrap;}
+  .legend span{display:inline-flex;align-items:center;gap:7px;}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block;}
+  .legend .i-av{background:rgba(246,241,228,.14);border:1px solid rgba(246,241,228,.3);}
+  .legend .i-sel{background:var(--amber);}
+  .legend .i-bk{background:rgba(192,69,58,.55);}
+
+  .demo-side{display:flex;flex-direction:column;gap:16px;}
+  .panel{
+    background:var(--ink-soft);border:1px solid rgba(246,241,228,.12);
+    border-radius:10px;padding:18px 20px;
+  }
+  .panel h4{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:12px;}
+  .panel .row{display:flex;justify-content:space-between;font-size:13px;color:var(--paper-70);padding:6px 0;border-bottom:1px dashed rgba(246,241,228,.14);}
+  .panel .row:last-child{border-bottom:none;}
+  .panel .empty{font-size:12.5px;color:var(--paper-50);font-style:italic;}
+  .stack-list{list-style:none;font-family:var(--mono);font-size:12px;color:var(--paper-70);display:flex;flex-direction:column-reverse;gap:6px;}
+  .stack-list li{background:rgba(246,241,228,.06);padding:6px 8px;border-left:2px solid var(--amber);}
+  .undo-btn{
+    margin-top:12px;width:100%;padding:9px;background:transparent;
+    border:1px solid rgba(246,241,228,.3);color:var(--paper);
+    font-family:var(--mono);font-size:12px;cursor:pointer;letter-spacing:.03em;
+  }
+  .undo-btn:hover{border-color:var(--amber);color:var(--amber);}
+  .undo-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .confirm-btn{
+    width:100%;padding:11px;background:var(--amber);color:var(--ink);border:none;
+    font-family:var(--mono);font-weight:700;font-size:13px;cursor:pointer;letter-spacing:.03em;
+  }
+  .confirm-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+  /* ---------- graph demo ---------- */
+  .graph-wrap{
+    background:var(--paper-dim);border:1px solid var(--line);border-radius:8px;
+    padding:26px;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;
+  }
+  .graph-controls{display:flex;flex-direction:column;gap:12px;}
+  .graph-controls label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-70);}
+  .graph-controls select{
+    width:100%;padding:9px 10px;font-family:var(--body);font-size:14px;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  }
+  .graph-result{font-family:var(--mono);font-size:13px;background:var(--ink);color:var(--amber);padding:12px 14px;border-radius:4px;min-height:20px;}
+  #routeSvg .edge-label{font-family:var(--mono);font-size:10px;fill:var(--ink-70);}
+  #routeSvg .node-label{font-family:var(--disp);font-size:12px;fill:var(--ink);}
+  #routeSvg circle.node{fill:var(--paper);stroke:var(--ink);stroke-width:2;}
+  #routeSvg circle.node.active{fill:var(--amber);}
+  #routeSvg line{stroke:var(--line);stroke-width:2;}
+  #routeSvg line.active{stroke:var(--teal-deep);stroke-width:3;}
+
+  /* ---------- architecture ---------- */
+  .arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .arch-card{border:1px solid var(--line);padding:26px 22px;background:var(--paper);}
+  .arch-card .idx{font-family:var(--mono);color:var(--teal-deep);font-size:12px;margin-bottom:10px;}
+  .arch-card h3{font-size:17px;margin-bottom:12px;}
+  .arch-card ul{padding-left:18px;font-size:13.5px;color:var(--ink-70);}
+  .arch-card li{margin-bottom:6px;}
+  .edit-note{
+    margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--ink-70);
+    border-left:2px solid var(--amber-deep);padding:10px 14px;background:var(--paper-dim);
+  }
+
+  table.complexity{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;}
+  table.complexity th,table.complexity td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);}
+  table.complexity th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-70);font-weight:600;}
+  table.complexity td.op{font-family:var(--disp);font-weight:500;}
+  table.complexity td.big{font-family:var(--mono);color:var(--teal-deep);font-weight:700;}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--ink);color:var(--paper);padding:60px 0 34px;}
+  .foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+  .foot-grid h4{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:14px;}
+  .foot-grid p, .foot-grid li{color:var(--paper-70);font-size:13.5px;}
+  .foot-grid ul{list-style:none;}
+  .foot-grid li{margin-bottom:8px;}
+  .foot-bottom{
+    border-top:1px solid rgba(246,241,228,.15);padding-top:22px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    font-family:var(--mono);font-size:11.5px;color:var(--paper-50);
+  }
+
+  @media (max-width:880px){
+    nav.links{display:none;}
+    .burger{display:block;}
+    .hero-grid{grid-template-columns:1fr;}
+    .overview-grid{grid-template-columns:1fr;}
+    .ds-grid{grid-template-columns:1fr 1fr;}
+    .demo-layout{grid-template-columns:1fr;}
+    .graph-wrap{grid-template-columns:1fr;}
+    .arch-grid{grid-template-columns:1fr;}
+    .foot-grid{grid-template-columns:1fr;}
+    .seat-map{grid-template-columns:repeat(5,1fr);}
+  }
+  @media (max-width:520px){
+    .ds-grid{grid-template-columns:1fr;}
+    .ticket-fields{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="brand"><span class="stub">BR</span>BRS<span style="color:var(--ink-70);font-family:var(--mono);font-size:11px;font-weight:400;margin-left:4px;">/ dsa-project</span></div>
+    <nav class="links">
+      <a href="#overview">Overview</a>
+      <a href="#structures">Data Structures</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#team">Team</a>
+    </nav>
+    <a class="nav-cta" href="#demo">Try the demo →</a>
+    <button class="burger" aria-label="menu">☰</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow" style="color:var(--amber);"><span></span>Data Structures &amp; Algorithms — Mini Project</div>
+      <h1>Booking a bus seat is a <em>data structure</em><br>problem wearing a ticket.</h1>
+      <p class="lead">An online bus reservation system built to demonstrate how arrays, queues, stacks, graphs and heaps work together under a real booking flow — seat maps, waiting lists, cancellations and shortest-route search.</p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn btn-amber">Try the seat demo ↓</a>
+        <a href="#structures" class="btn btn-ghost">See the data structures</a>
+      </div>
+      <div class="hero-stats">
+        <div><span class="n">6</span><span class="l">core structures used</span></div>
+        <div><span class="n">O(1)</span><span class="l">avg. seat lookup</span></div>
+        <div><span class="n">O(log n)</span><span class="l">route &amp; fare ranking</span></div>
+      </div>
+    </div>
+    <div class="ticket">
+      <div class="ticket-top">
+        <div class="rt">BRS EXPRESS</div>
+        <div class="pnr">PNR<br><span id="pnrCode">BR8X29K1</span></div>
+      </div>
+      <div class="ticket-route">
+        <div class="city">CHN<small>Chennai</small></div>
+        <div class="arrow"></div>
+        <div class="city">BLR<small>Bengaluru</small></div>
+      </div>
+      <div class="ticket-perf-mid"></div>
+      <div class="ticket-fields">
+        <div><div class="f-label">Date</div><div class="f-val">17 Aug</div></div>
+        <div><div class="f-label">Departs</div><div class="f-val">22:30</div></div>
+        <div><div class="f-label">Seat</div><div class="f-val">A14</div></div>
+        <div><div class="f-label">Coach</div><div class="f-val">Sleeper</div></div>
+        <div><div class="f-label">Fare</div><div class="f-val">₹649</div></div>
+        <div><div class="f-label">Status</div><div class="f-val" style="color:var(--teal-deep);">Booked</div></div>
+      </div>
+      <div class="ticket-stamp">CONFIRMED</div>
+    </div>
+  </div>
+  <div class="perf on-ink"></div>
+</section>
+
+<section id="overview">
+  <div class="wrap">
+    <div class="overview-grid">
+      <div class="reveal">
+        <div class="eyebrow">Overview</div>
+        <h2 style="font-size:28px;margin-bottom:16px;">What this project is</h2>
+        <p>The Online Bus Reservation System (BRS) lets a passenger search routes, pick a seat, hold or cancel a booking, and get placed on a waiting list when a bus is full — the same core flow as any commercial ticketing platform, scaled down to a teaching project.</p>
+        <p>The point of the build isn't the UI. It's using the right data structure for every moving part: a seat chart is a 2D array, a waiting list is a queue, a route network is a graph, and every booking action is reversible because it lives on a stack. Scroll down to see each one, and try the interactive demo to watch them run live in the browser.</p>
+      </div>
+      <div class="reveal">
+        <ul class="problem-list">
+          <li><span class="num">01</span><div><strong>Real-time seat allocation</strong>Avoid double-booking when multiple passengers view the same bus at once.</div></li>
+          <li><span class="num">02</span><div><strong>Fair waiting-list handling</strong>When a bus is full, offers must go out in the order passengers joined.</div></li>
+          <li><span class="num">03</span><div><strong>Cheapest / shortest route</strong>Some cities connect only through intermediate stops — the system should still find the best path.</div></li>
+          <li><span class="num">04</span><div><strong>Reversible actions</strong>A passenger who cancels by mistake should be able to undo it instantly.</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="perf to-ink"></div>
+
+<section id="structures">
+  <div class="wrap">
+    <div class="sect-head reveal">
+      <div class="eyebrow">Under the hood</div>
+      <h2>Six data structures, six real jobs</h2>
+      <p>Every card below is a piece of the booking flow, not a textbook example — this is what each structure is actually doing in the system.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="ds-grid reveal">
+      <div class="ds-card">
+        <svg class="icon" viewBox="0 0 40 40" fill="none"><rect x="2" y="2" width="10" height="10" rx="1" stroke="#1E4A45" stroke-width="2"/><rect x="15" y="2" width="10" height="10" rx="1" stroke="#1E4A45" stroke-width="2"/><rect x="28" y="2" width="10" height="10" rx="1" fill="#F4B400"/><rect x="2" y="15" width="10" height="10" rx="1" stroke="#1E4A45" stroke-width="2"/><rect x="15" y="15" width="10" height="10" rx="1" fill="#C0453A" fill-opacity=".5"/><rect x="28" y="15" width="10" height="10" rx="1" stroke="#1E4A45" stroke-width="2"/></svg>
+        <span class="tag">array · seat_matrix[row][col]</span>
+        <h3>Seat Grid</h3>
+        <p>Every bus's layout is a 2D array. Selecting seat B14 is one direct index lookup — no searching required.</p>
+        <span class="big">O(1) access</span>
+      </div>
+      <div class="ds-card">
+        <svg class="icon" viewBox="0 0 40 40" fill="none"><rect x="2" y="14" width="8" height="12" rx="1" stroke="#1E4A45" stroke-width="2"/><rect x="12" y="14" width="8" height="12" rx="1" stroke="#1E4A45" stroke-width="2"/><rect x="22" y="14" width="8" height="12" rx="1" fill="#F4B400"/><path d="M32 20h6m0 0-3-3m3 3-3 3" stroke="#1E4A45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="tag">queue · FIFO</span>
+        <h3>Waiting List</h3>
+        <p>When a bus fills up, passengers enqueue for cancellations and get offered seats strictly in arrival order.</p>
+        <span class="big">O(1) enqueue/dequeue</span>
+      </div>
+      <div class="ds-card">
+        <svg class="icon" viewBox="0 0 40 40" fill="none"><rect x="8" y="4" width="24" height="7" rx="1" stroke="#1E4A45" stroke-width="2"/><rect x="8" y="14" width="24" height="7" rx="1" stroke="#1E4A45" stroke-width="2"/><rect x="8" y="24" width="24" height="7" rx="1" fill="#F4B400"/><path d="M20 24V4" stroke="#C0453A" stroke-width="2" stroke-dasharray="2 2"/></svg>
+        <span class="tag">stack · LIFO</span>
+        <h3>Cancel &amp; Undo</h3>
+        <p>Every select, book, or cancel is pushed onto a history stack, so the very last action can always be popped and undone.</p>
+        <span class="big">O(1) push/pop</span>
+      </div>
+      <div class="ds-card">
+        <svg class="icon" viewBox="0 0 40 40" fill="none"><circle cx="8" cy="8" r="4" stroke="#1E4A45" stroke-width="2"/><circle cx="32" cy="8" r="4" fill="#F4B400"/><circle cx="20" cy="32" r="4" stroke="#1E4A45" stroke-width="2"/><path d="M11 10l6 18M29 10l-6 18M12 8h16" stroke="#1E4A45" stroke-width="1.5"/></svg>
+        <span class="tag">weighted graph · dijkstra</span>
+        <h3>Route Network</h3>
+        <p>Cities are nodes and routes are weighted edges; the cheapest or shortest path between two cities is found with Dijkstra's algorithm.</p>
+        <span class="big">O((V+E) log V)</span>
+      </div>
+      <div class="ds-card">
+        <svg class="icon" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="8" r="4" fill="#F4B400"/><circle cx="10" cy="20" r="4" stroke="#1E4A45" stroke-width="2"/><circle cx="30" cy="20" r="4" stroke="#1E4A45" stroke-width="2"/><circle cx="4" cy="32" r="3.5" stroke="#1E4A45" stroke-width="2"/><circle cx="16" cy="32" r="3.5" stroke="#1E4A45" stroke-width="2"/><path d="M20 8l-10 12m10-12l10 12m-20 12l10-12m0 0l6 12" stroke="#1E4A45" stroke-width="1.5"/></svg>
+        <span class="tag">min-heap · priority queue</span>
+        <h3>Fare Ranking</h3>
+        <p>Matching buses are ranked by fare or duration through a min-heap, so the cheapest or fastest option always surfaces first.</p>
+        <span class="big">O(log n) insert</span>
+      </div>
+      <div class="ds-card">
+        <svg class="icon" viewBox="0 0 40 40" fill="none"><rect x="4" y="4" width="32" height="32" rx="2" stroke="#1E4A45" stroke-width="2"/><path d="M4 14h32M4 24h32M14 4v32M24 4v32" stroke="#1E4A45" stroke-width="1"/><rect x="14" y="14" width="10" height="10" fill="#F4B400"/></svg>
+        <span class="tag">hash table · pnr → record</span>
+        <h3>Ticket Lookup</h3>
+        <p>Every PNR hashes straight to its booking record, so retrieving or cancelling a ticket doesn't mean scanning every booking.</p>
+        <span class="big">O(1) average</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" class="on-ink">
+  <div class="wrap">
+    <div class="sect-head reveal">
+      <div class="eyebrow" style="color:var(--amber);">Interactive</div>
+      <h2>Click through the booking flow</h2>
+      <p>This seat map, action log and waiting list are wired to real array, stack and queue logic running in your browser — not a static mockup.</p>
+    </div>
+    <div class="demo-layout reveal">
+      <div class="bus-frame">
+        <div class="bf-head"><span>BRS Express · CHN → BLR</span><span id="seatsLeft">36 seats free</span></div>
+        <div class="seat-map" id="seatMap"></div>
+        <div class="legend">
+          <span><i class="i-av"></i>Available</span>
+          <span><i class="i-sel"></i>Selected (this session)</span>
+          <span><i class="i-bk"></i>Already booked</span>
+        </div>
+      </div>
+      <div class="demo-side">
+        <div class="panel">
+          <h4>Selected seats — array</h4>
+          <div id="selectedList"><p class="empty">Tap a seat to select it (max 4).</p></div>
+          <button class="confirm-btn" id="confirmBtn" disabled>Confirm booking</button>
+        </div>
+        <div class="panel">
+          <h4>Action stack — undo last</h4>
+          <ul class="stack-list" id="actionStack"></ul>
+          <button class="undo-btn" id="undoBtn" disabled>↶ Undo last action</button>
+        </div>
+        <div class="panel">
+          <h4>Waiting queue — FIFO</h4>
+          <div class="row"><span>Passengers waiting</span><span id="queueCount" style="font-family:var(--mono);color:var(--amber);">0</span></div>
+          <p class="empty" id="queueNote">Fills once all 20 selectable seats are taken.</p>
+          <button class="undo-btn" id="joinQueueBtn">+ Join waiting list</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:56px;"></div>
+
+    <div class="sect-head reveal" style="margin-bottom:36px;">
+      <div class="eyebrow" style="color:var(--amber);">Graph traversal</div>
+      <h2>Shortest route between two cities</h2>
+      <p>A small weighted graph of 6 cities. Pick a source and destination — the path is computed live with Dijkstra's algorithm and highlighted below.</p>
+    </div>
+    <div class="graph-wrap reveal" style="background:var(--ink-soft);border-color:rgba(246,241,228,.15);">
+      <svg id="routeSvg" viewBox="0 0 420 260" style="width:100%;"></svg>
+      <div class="graph-controls">
+        <label for="fromCity">From</label>
+        <select id="fromCity"></select>
+        <label for="toCity">To</label>
+        <select id="toCity"></select>
+        <button class="confirm-btn" id="findRouteBtn" style="width:auto;padding:11px 18px;">Find shortest route</button>
+        <div class="graph-result" id="routeResult">Pick two cities to compute the path.</div>
+      </div>
+    </div>
+  </div>
+  <div class="perf on-ink" style="margin-top:70px;"></div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <div class="sect-head reveal">
+      <div class="eyebrow">System design</div>
+      <h2>Architecture</h2>
+      <p>A conventional three-tier layout. Swap the placeholders below for your actual stack before submission.</p>
+    </div>
+    <div class="arch-grid reveal">
+      <div class="arch-card">
+        <div class="idx">01 / CLIENT</div>
+        <h3>Frontend</h3>
+        <ul>
+          <li>Search form, seat map, booking &amp; cancellation UI</li>
+          <li>Renders live seat availability per bus</li>
+          <li>[Your framework — e.g. HTML/CSS/JS, React]</li>
+        </ul>
+      </div>
+      <div class="arch-card">
+        <div class="idx">02 / SERVER</div>
+        <h3>Backend</h3>
+        <ul>
+          <li>Booking, cancellation &amp; waiting-list logic</li>
+          <li>Route search using the graph module</li>
+          <li>[Your stack — e.g. Java/Servlets, Node/Express, Django]</li>
+        </ul>
+      </div>
+      <div class="arch-card">
+        <div class="idx">03 / STORAGE</div>
+        <h3>Database</h3>
+        <ul>
+          <li>Buses, routes, seats, bookings, users</li>
+          <li>PNR indexed for O(1) average lookup</li>
+          <li>[Your DB — e.g. MySQL, MongoDB, SQLite]</li>
+        </ul>
+      </div>
+    </div>
+    <div class="edit-note reveal">✎ Replace the bracketed items above with the actual technologies you used, then remove this note.</div>
+
+    <div style="height:60px;"></div>
+
+    <div class="sect-head reveal" style="margin-bottom:24px;">
+      <div class="eyebrow">Reference</div>
+      <h2 style="font-size:26px;">Complexity at a glance</h2>
+    </div>
+    <div class="reveal" style="overflow-x:auto;">
+      <table class="complexity">
+        <thead><tr><th>Operation</th><th>Structure used</th><th>Time complexity</th></tr></thead>
+        <tbody>
+          <tr><td class="op">Select / view a seat</td><td>2D Array</td><td class="big">O(1)</td></tr>
+          <tr><td class="op">Join / serve waiting list</td><td>Queue</td><td class="big">O(1)</td></tr>
+          <tr><td class="op">Undo last action</td><td>Stack</td><td class="big">O(1)</td></tr>
+          <tr><td class="op">Cheapest / shortest route</td><td>Weighted Graph + Dijkstra</td><td class="big">O((V+E) log V)</td></tr>
+          <tr><td class="op">Rank buses by fare</td><td>Min-Heap</td><td class="big">O(log n)</td></tr>
+          <tr><td class="op">Look up a booking by PNR</td><td>Hash Table</td><td class="big">O(1) average</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer id="team">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>BRS — Bus Reservation System</h4>
+        <p>A Data Structures &amp; Algorithms mini-project modelling a real-world booking flow: seat arrays, queues, stacks, a route graph and a fare heap working together.</p>
+      </div>
+      <div>
+        <h4>Team</h4>
+        <ul>
+          <li>[Your Name] — Reg. No. [——]</li>
+          <li>[Teammate Name] — Reg. No. [——]</li>
+          <li>[Teammate Name] — Reg. No. [——]</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Course</h4>
+        <ul>
+          <li>[Course code — e.g. CS8391]</li>
+          <li>[Department], [Year / Semester]</li>
+          <li>Guide: [Faculty Name]</li>
+        </ul>
+      </div>
+    </div>
+    <div class="perf on-ink" style="margin-bottom:26px;"></div>
+    <div class="foot-bottom">
+      <span>BRS · Academic Project · Built with HTML, CSS &amp; vanilla JS</span>
+      <span>© 2026 — for coursework submission</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- reveal on scroll ---------------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:.12});
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------------- PNR generator (cosmetic) ---------------- */
+  var pnrEl = document.getElementById('pnrCode');
+  function randPNR(){
+    var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s='BR';
+    for(var i=0;i<6;i++){ s += chars[Math.floor(Math.random()*chars.length)]; }
+    return s;
+  }
+  setInterval(function(){ pnrEl.textContent = randPNR(); }, 4000);
+
+  /* ---------------- seat map: array + stack + queue demo ---------------- */
+  var ROWS = 8, COLS = 5, AISLE_COL = 2; // 0-indexed column that is the aisle
+  var seatState = []; // 'available' | 'selected' | 'booked'
+  var preBooked = {"2-1":1,"2-3":1,"4-0":1,"4-4":1,"5-2":1,"6-1":1,"6-3":1,"0-0":1};
+  var MAX_SELECT = 4;
+  var actionStack = []; // {type:'select'|'deselect', row, col}
+  var waitingQueue = 0;
+  var confirmed = false;
+
+  var seatMapEl = document.getElementById('seatMap');
+  var selectedListEl = document.getElementById('selectedList');
+  var actionStackEl = document.getElementById('actionStack');
+  var undoBtn = document.getElementById('undoBtn');
+  var confirmBtn = document.getElementById('confirmBtn');
+  var seatsLeftEl = document.getElementById('seatsLeft');
+  var queueCountEl = document.getElementById('queueCount');
+  var queueNoteEl = document.getElementById('queueNote');
+  var joinQueueBtn = document.getElementById('joinQueueBtn');
+
+  function seatKey(r,c){ return r+'-'+c; }
+  function seatLabel(r,c){
+    var col = c < AISLE_COL ? c : c-1;
+    return String.fromCharCode(65+r) + (col+1);
+  }
+
+  function buildSeatMap(){
+    seatMapEl.innerHTML = '';
+    for(var r=0;r<ROWS;r++){
+      for(var c=0;c<COLS;c++){
+        if(c === AISLE_COL){
+          var aisle = document.createElement('div');
+          aisle.className = 'seat aisle';
+          seatMapEl.appendChild(aisle);
+          continue;
+        }
+        var key = seatKey(r,c);
+        var div = document.createElement('div');
+        div.className = 'seat';
+        div.dataset.key = key;
+        div.textContent = seatLabel(r,c);
+        if(preBooked[key]){
+          div.classList.add('booked');
+        } else {
+          div.addEventListener('click', function(){ toggleSeat(this.dataset.key); });
+        }
+        seatMapEl.appendChild(div);
+      }
+    }
+    updateSeatsLeft();
+  }
+
+  function selectedSeats(){
+    return actionStack.reduce(function(acc, act){
+      if(act.type === 'select') acc.add(act.key);
+      if(act.type === 'deselect') acc.delete(act.key);
+      return acc;
+    }, new Set());
+  }
+
+  function toggleSeat(key){
+    if(confirmed) return;
+    var sel = selectedSeats();
+    var el = seatMapEl.querySelector('[data-key="'+key+'"]');
+    if(sel.has(key)){
+      actionStack.push({type:'deselect', key:key});
+      el.classList.remove('selected');
+    } else {
+      if(sel.size >= MAX_SELECT){
+        flashLimit();
+        return;
+      }
+      actionStack.push({type:'select', key:key});
+      el.classList.add('selected');
+    }
+    render();
+  }
+
+  function flashLimit(){
+    seatsLeftEl.style.color = 'var(--red)';
+    seatsLeftEl.textContent = 'Max ' + MAX_SELECT + ' seats per booking';
+    setTimeout(updateSeatsLeft, 1400);
+  }
+
+  function undo(){
+    if(actionStack.length === 0) return;
+    var act = actionStack.pop();
+    var el = seatMapEl.querySelector('[data-key="'+act.key+'"]');
+    var sel = selectedSeats();
+    if(el){ el.classList.toggle('selected', sel.has(act.key)); }
+    render();
+  }
+
+  function updateSeatsLeft(){
+    var totalSelectable = ROWS*(COLS-1) - Object.keys(preBooked).length;
+    seatsLeftEl.style.color = '';
+    seatsLeftEl.textContent = totalSelectable + ' seats free';
+  }
+
+  function render(){
+    var sel = Array.from(selectedSeats());
+    if(sel.length === 0){
+      selectedListEl.innerHTML = '<p class="empty">Tap a seat to select it (max '+MAX_SELECT+').</p>';
+    } else {
+      selectedListEl.innerHTML = sel.map(function(k){
+        var parts = k.split('-'); var r=+parts[0], c=+parts[1];
+        return '<div class="row"><span>Seat '+seatLabel(r,c)+'</span><span style="color:var(--amber);font-family:var(--mono);">selected</span></div>';
+      }).join('');
+    }
+    confirmBtn.disabled = sel.length === 0 || confirmed;
+    confirmBtn.textContent = confirmed ? 'Booking confirmed ✓' : 'Confirm booking';
+
+    if(actionStack.length === 0){
+      actionStackEl.innerHTML = '<li style="border-left-color:transparent;color:var(--paper-50);font-style:italic;">Stack is empty</li>';
+    } else {
+      actionStackEl.innerHTML = actionStack.map(function(act,i){
+        var parts = act.key.split('-'); var r=+parts[0], c=+parts[1];
+        return '<li>#'+(i+1)+'  '+act.type.toUpperCase()+'  seat '+seatLabel(r,c)+'</li>';
+      }).join('');
+    }
+    undoBtn.disabled = actionStack.length === 0 || confirmed;
+  }
+
+  undoBtn.addEventListener('click', undo);
+  confirmBtn.addEventListener('click', function(){
+    if(selectedSeats().size === 0) return;
+    confirmed = true;
+    render();
+    confirmBtn.textContent = 'Booking confirmed ✓';
+  });
+
+  joinQueueBtn.addEventListener('click', function(){
+    waitingQueue++;
+    queueCountEl.textContent = waitingQueue;
+    queueNoteEl.textContent = 'Enqueued — served strictly in join order (FIFO) once a seat frees up.';
+  });
+
+  buildSeatMap();
+  render();
+
+  /* ---------------- route graph: mini Dijkstra ---------------- */
+  var cities = {
+    CHN: {x:340, y:190, label:"Chennai"},
+    BLR: {x:220, y:160, label:"Bengaluru"},
+    HYD: {x:230, y:70,  label:"Hyderabad"},
+    COI: {x:120, y:220, label:"Coimbatore"},
+    MDU: {x:250, y:235, label:"Madurai"},
+    VIZ: {x:360, y:60,  label:"Vizag"}
+  };
+  var edges = [
+    ["CHN","BLR",350],["CHN","MDU",460],["CHN","VIZ",790],
+    ["BLR","HYD",570],["BLR","COI",370],["BLR","MDU",430],
+    ["HYD","VIZ",620],["COI","MDU",210],["MDU","CHN",460]
+  ];
+
+  var adj = {};
+  Object.keys(cities).forEach(function(k){ adj[k] = []; });
+  edges.forEach(function(e){
+    adj[e[0]].push({to:e[1], w:e[2]});
+    adj[e[1]].push({to:e[0], w:e[2]});
+  });
+
+  function dijkstra(src, dst){
+    var dist = {}, prev = {}, visited = {};
+    Object.keys(cities).forEach(function(k){ dist[k] = Infinity; });
+    dist[src] = 0;
+    var queue = Object.keys(cities).slice();
+    while(queue.length){
+      queue.sort(function(a,b){ return dist[a]-dist[b]; });
+      var u = queue.shift();
+      if(u === dst) break;
+      if(dist[u] === Infinity) break;
+      visited[u] = true;
+      adj[u].forEach(function(edge){
+        if(visited[edge.to]) return;
+        var alt = dist[u] + edge.w;
+        if(alt < dist[edge.to]){
+          dist[edge.to] = alt;
+          prev[edge.to] = u;
+        }
+      });
+    }
+    var path = [], cur = dst;
+    if(dist[dst] === Infinity) return null;
+    while(cur){ path.unshift(cur); cur = prev[cur]; }
+    return {path:path, dist:dist[dst]};
+  }
+
+  var svg = document.getElementById('routeSvg');
+  var fromSel = document.getElementById('fromCity');
+  var toSel = document.getElementById('toCity');
+  var resultEl = document.getElementById('routeResult');
+
+  Object.keys(cities).forEach(function(k){
+    var o1 = document.createElement('option'); o1.value=k; o1.textContent = cities[k].label + ' ('+k+')';
+    fromSel.appendChild(o1);
+    var o2 = document.createElement('option'); o2.value=k; o2.textContent = cities[k].label + ' ('+k+')';
+    toSel.appendChild(o2);
+  });
+  fromSel.value = 'CHN';
+  toSel.value = 'HYD';
+
+  function drawGraph(activeEdgeKeys, activeNodes){
+    activeEdgeKeys = activeEdgeKeys || {};
+    activeNodes = activeNodes || {};
+    var svgns = "http://www.w3.org/2000/svg";
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+
+    edges.forEach(function(e){
+      var a = cities[e[0]], b = cities[e[1]];
+      var key1 = e[0]+'|'+e[1], key2 = e[1]+'|'+e[0];
+      var line = document.createElementNS(svgns,'line');
+      line.setAttribute('x1',a.x); line.setAttribute('y1',a.y);
+      line.setAttribute('x2',b.x); line.setAttribute('y2',b.y);
+      if(activeEdgeKeys[key1] || activeEdgeKeys[key2]) line.setAttribute('class','active');
+      svg.appendChild(line);
+
+      var mx = (a.x+b.x)/2, my=(a.y+b.y)/2;
+      var t = document.createElementNS(svgns,'text');
+      t.setAttribute('x',mx); t.setAttribute('y',my-4);
+      t.setAttribute('class','edge-label'); t.setAttribute('text-anchor','middle');
+      t.textContent = e[2];
+      svg.appendChild(t);
+    });
+
+    Object.keys(cities).forEach(function(k){
+      var n = cities[k];
+      var c = document.createElementNS(svgns,'circle');
+      c.setAttribute('cx',n.x); c.setAttribute('cy',n.y); c.setAttribute('r',13);
+      c.setAttribute('class','node' + (activeNodes[k] ? ' active':''));
+      svg.appendChild(c);
+      var t = document.createElementNS(svgns,'text');
+      t.setAttribute('x',n.x); t.setAttribute('y',n.y-19);
+      t.setAttribute('class','node-label'); t.setAttribute('text-anchor','middle');
+      t.textContent = k;
+      svg.appendChild(t);
+    });
+  }
+
+  document.getElementById('findRouteBtn').addEventListener('click', function(){
+    var src = fromSel.value, dst = toSel.value;
+    if(src === dst){
+      resultEl.textContent = 'Pick two different cities.';
+      drawGraph();
+      return;
+    }
+    var r = dijkstra(src, dst);
+    if(!r){
+      resultEl.textContent = 'No route found between ' + src + ' and ' + dst + '.';
+      drawGraph();
+      return;
+    }
+    var edgeKeys = {}, nodeKeys = {};
+    for(var i=0;i<r.path.length-1;i++){
+      edgeKeys[r.path[i]+'|'+r.path[i+1]] = true;
+    }
+    r.path.forEach(function(k){ nodeKeys[k] = true; });
+    drawGraph(edgeKeys, nodeKeys);
+    resultEl.textContent = 'Shortest path: ' + r.path.join(' → ') + '   ·   total weight: ' + r.dist + ' km';
+  });
+
+  drawGraph();
+})();
+</script>
+
+</body>
+</html>
